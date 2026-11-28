@@ -1,4 +1,5 @@
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
+import { insertNCData } from "@/utils/milestones/milestone-helpers";
 import { useRouter } from "expo-router";
 import { Plus, X } from "lucide-react-native";
 import { useState } from "react";
@@ -135,6 +136,10 @@ export default function NestedCounterHome({ id }: Props) {
                     )}
                 </View>
                 <TouchableOpacity
+                    onPress={() => {
+                        if (!selectedCategory) return;
+                        insertNCData(id, selectedCategory);
+                    }}
                     style={{
                         paddingHorizontal: 15,
                         paddingVertical: 5,
@@ -165,19 +170,7 @@ export default function NestedCounterHome({ id }: Props) {
                                 borderBottomColor: "gray",
                             }}
                         >
-                            <TouchableOpacity
-                                onPress={() => {
-                                    router.push({
-                                        pathname:
-                                            "/milestone-screens/nested-counter-focus-screen",
-                                        params: {
-                                            milestoneId: milestone.id,
-                                            dataId: nc.id,
-                                            activityId: nc.activity!.id,
-                                        },
-                                    });
-                                }}
-                            >
+                            <TouchableOpacity>
                                 <View
                                     style={{
                                         display: "flex",
@@ -212,6 +205,17 @@ export default function NestedCounterHome({ id }: Props) {
                                         </Text>
                                     </View>
                                     <TouchableOpacity
+                                        onPress={() => {
+                                            router.push({
+                                                pathname:
+                                                    "/milestone-screens/nested-counter-focus-screen",
+                                                params: {
+                                                    milestoneId: milestone.id,
+                                                    dataId: nc.id,
+                                                    activityId: nc.activity!.id,
+                                                },
+                                            });
+                                        }}
                                         activeOpacity={0.7}
                                         style={{
                                             marginTop: 3,
