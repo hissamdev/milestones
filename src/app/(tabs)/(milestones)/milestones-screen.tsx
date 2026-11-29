@@ -1,7 +1,7 @@
 import NestedCounterHome from "@/components/screens/milestones/home-variants/nested-counter";
 import Popup from "@/components/ui/Popup";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
-import { NestedMilestone } from "@/types/milestone-types";
+import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { Plus } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -23,16 +23,72 @@ export default function MilestonesScreen() {
         })),
     );
     const [showCreate, setShowCreate] = useState(false);
-    const [createCategories, setCreateCategories] = useState<
-        NestedMilestone["categories"]
-    >([]);
+
     const [selActId, setSelActId] = useState("");
+    const [selSubId, setSelSubId] = useState("");
+    type MilestoneForm = {
+        id: string;
+        name: string;
+        type: "nested-counter" | "";
+        categories: {
+            id: string;
+            milestoneId: string;
+            name: string;
+            templates: {
+                id: string;
+                activityId: string;
+                name: string;
+            }[];
+        }[];
+    };
+    const [createMilestone, setCreateMilestone] = useState<MilestoneForm>({
+        id: randomUUID(),
+        name: "",
+        type: "",
+        categories: [],
+    });
+    const [names, setNames] = useState({
+        activity: "",
+        subEntry: "",
+    });
 
     const router = useRouter();
 
     useEffect(() => {
         actions.loadMilestones();
     }, []);
+
+    const constructActivity = () => {
+        const newActivity: MilestoneForm["categories"][0] = {
+            id: randomUUID(),
+            milestoneId: createMilestone.id,
+            name: names.activity,
+            templates: [],
+        };
+        setCreateMilestone((prev) => ({
+            ...prev,
+            categories: [newActivity, ...prev.categories],
+        }));
+    };
+
+    const constructSubEntry = () => {
+        const newSubEntry: MilestoneForm["categories"][0]["templates"][0] = {
+            id: randomUUID(),
+            activityId: selActId,
+            name: names.subEntry,
+        };
+        setCreateMilestone((prev) => ({
+            ...prev,
+            categories: prev.categories.map((a) =>
+                a.id === selActId
+                    ? {
+                          ...a,
+                          templates: [newSubEntry, ...a.templates],
+                      }
+                    : { ...a },
+            ),
+        }));
+    };
 
     const components = {
         "nested-counter": NestedCounterHome,
@@ -97,6 +153,10 @@ export default function MilestonesScreen() {
                     <Text>Create Milestone</Text>
                     <Text>Enter milestone name</Text>
                     <TextInput
+                        onChangeText={(t) =>
+                            setCreateMilestone((prev) => ({ ...prev, name: t }))
+                        }
+                        value={createMilestone.name}
                         placeholder="Enter milestone name..."
                         style={{
                             paddingTop: 0,
@@ -104,6 +164,24 @@ export default function MilestonesScreen() {
                             borderWidth: 1,
                         }}
                     />
+                    <View>
+                        <TouchableOpacity
+                            onPress={() =>
+                                setCreateMilestone((prev) => ({
+                                    ...prev,
+                                    type: "nested-counter",
+                                }))
+                            }
+                            style={{
+                                backgroundColor:
+                                    createMilestone.type === "nested-counter"
+                                        ? "black"
+                                        : "white",
+                            }}
+                        >
+                            <Text>Nested counter</Text>
+                        </TouchableOpacity>
+                    </View>
                     <Text style={{ marginTop: 10 }}>
                         Plan your activities (Optional)
                     </Text>
@@ -115,6 +193,34 @@ export default function MilestonesScreen() {
                         }}
                     >
                         <TextInput
+                            onChangeText={(t) =>
+                                !selActId
+                                    ? setNames((prev) => ({
+                                          ...prev,
+                                          activity: t,
+                                      }))
+                                    : setCreateMilestone((prev) => ({
+                                          ...prev,
+                                          categories: prev.categories.map(
+                                              (c) =>
+                                                  c.id === selActId
+                                                      ? {
+                                                            ...c,
+                                                            name: t,
+                                                        }
+                                                      : {
+                                                            ...c,
+                                                        },
+                                          ),
+                                      }))
+                            }
+                            value={
+                                selActId
+                                    ? createMilestone.categories.find(
+                                          (c) => c.id === selActId,
+                                      )!.name
+                                    : names.activity
+                            }
                             placeholder="Enter activity name..."
                             style={{
                                 flex: 1,
@@ -124,6 +230,8 @@ export default function MilestonesScreen() {
                             }}
                         />
                         <TouchableOpacity
+                            disabled={!!selActId}
+                            onPress={() => constructActivity()}
                             style={{ paddingHorizontal: 20, borderWidth: 1 }}
                         >
                             <Text>Create</Text>
@@ -131,19 +239,36 @@ export default function MilestonesScreen() {
                     </View>
                     <View
                         style={{
+                            marginTop: 10,
                             display: "flex",
                             flexDirection: "row",
                             gap: 5,
                         }}
                     >
-                        {createCategories.map((c) => (
-                            <>
-                                <TouchableOpacity>
-                                    <Text>{}</Text>
-                                </TouchableOpacity>
-                            </>
+                        {createMilestone.categories.map((a) => (
+                            <TouchableOpacity
+                                onPress={() =>
+                                    setSelActId((prev) =>
+                                        !prev
+                                            ? a.id
+                                            : prev === a.id
+                                              ? ""
+                                              : a.id,
+                                    )
+                                }
+                                key={a.id}
+                                style={{
+                                    paddingHorizontal: 10,
+                                    paddingVertical: 4,
+                                    backgroundColor:
+                                        a.id === selActId ? "black" : "white",
+                                }}
+                            >
+                                <Text>{a.name}</Text>
+                            </TouchableOpacity>
                         ))}
-                        <TouchableOpacity
+
+                        {/* <setCreateActivities
                             style={{
                                 padding: 1,
                                 borderWidth: 1,
@@ -153,7 +278,7 @@ export default function MilestonesScreen() {
                             }}
                         >
                             <Plus size={15} color="orange" />
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
                     <Text style={{ marginTop: 10 }}>Sub entries</Text>
                     <View
@@ -164,7 +289,53 @@ export default function MilestonesScreen() {
                         }}
                     >
                         <TextInput
-                            placeholder="Enter activity name..."
+                            onChangeText={(text) =>
+                                !selActId
+                                    ? ""
+                                    : !selSubId
+                                      ? setNames((prev) => ({
+                                            ...prev,
+                                            subEntry: text,
+                                        }))
+                                      : setCreateMilestone((prev) => ({
+                                            ...prev,
+                                            categories: prev.categories.map(
+                                                (c) =>
+                                                    c.id === selActId
+                                                        ? {
+                                                              ...c,
+                                                              templates:
+                                                                  c.templates.map(
+                                                                      (t) =>
+                                                                          t.activityId ===
+                                                                          selActId
+                                                                              ? {
+                                                                                    ...t,
+                                                                                    name: text,
+                                                                                }
+                                                                              : {
+                                                                                    ...t,
+                                                                                },
+                                                                  ),
+                                                          }
+                                                        : {
+                                                              ...c,
+                                                          },
+                                            ),
+                                        }))
+                            }
+                            value={
+                                !selActId
+                                    ? ""
+                                    : !selSubId
+                                      ? names.subEntry
+                                      : createMilestone.categories
+                                            .find((c) => c.id === selActId)!
+                                            .templates.find(
+                                                (t) => t.id === selSubId,
+                                            )!.name
+                            }
+                            placeholder="Enter sub entry name..."
                             style={{
                                 flex: 1,
                                 paddingTop: 0,
@@ -173,22 +344,29 @@ export default function MilestonesScreen() {
                             }}
                         />
                         <TouchableOpacity
+                            disabled={!!selSubId}
+                            onPress={() => {
+                                constructSubEntry();
+                                setNames((prev) => ({ ...prev, subEntry: "" }));
+                            }}
                             style={{ paddingHorizontal: 20, borderWidth: 1 }}
                         >
                             <Text>Create</Text>
                         </TouchableOpacity>
                     </View>
-                    <View>
+                    <View style={{ marginTop: 10 }}>
                         {selActId ? (
-                            createCategories
-                                .find((a) => a.id === selActId)!
+                            createMilestone.categories
+                                .find((c) => c.id === selActId)!
                                 .templates.map((t) => (
-                                    <TouchableOpacity>
+                                    <TouchableOpacity key={t.id}>
                                         <Text>{t.name}</Text>
                                     </TouchableOpacity>
                                 ))
                         ) : (
-                            <Text>No sub entries for selected category</Text>
+                            <Text>
+                                Select an activity to display sub entries
+                            </Text>
                         )}
                     </View>
                 </View>
