@@ -13,7 +13,6 @@ import {
     NestedMilestone,
     SubEntryTemplate,
 } from "@/types/milestone-types";
-import { eq } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
 
 export async function createMilestoneHelper(m: MilestoneForm) {
@@ -68,6 +67,48 @@ export async function createMilestoneHelper(m: MilestoneForm) {
     }
 }
 
+export async function createActivityHelper(milestoneId: string, name: string) {
+    try {
+        const [activity] = await db
+            .insert(activityCategories)
+            .values({
+                id: randomUUID(),
+                milestoneId,
+                name,
+            })
+            .returning();
+
+        useMilestoneStore
+            .getState()
+            .actions.insertCategory(milestoneId, activity);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+export async function createSubEntryTemplate(
+    milestoneId: string,
+    activityId: string,
+    name: string,
+) {
+    try {
+        const [subEntry] = await db
+            .insert(subEntriesTemplate)
+            .values({
+                id: randomUUID(),
+                activityId,
+                name,
+            })
+            .returning();
+
+        useMilestoneStore
+            .getState()
+            .actions.insertTemplate(milestoneId, activityId, subEntry);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
 export async function insertNCData(
     milestoneId: string,
     activity: MilestoneActivity,
@@ -110,44 +151,4 @@ export async function insertSubEntryData(
             subEntry,
             property,
         );
-}
-
-export async function createDummyCategory(milestoneId: string) {
-    const acName = "Gaming";
-    const [exists] = await db
-        .select()
-        .from(activityCategories)
-        .where(eq(activityCategories.name, acName));
-    if (exists) {
-        await db
-            .delete(activityCategories)
-            .where(eq(activityCategories.name, acName));
-    }
-    const [res] = await db
-        .insert(activityCategories)
-        .values({
-            id: randomUUID(),
-            milestoneId,
-            name: acName,
-        })
-        .returning();
-    useMilestoneStore.getState().actions.insertCategory(milestoneId, res);
-}
-
-export async function createDummyTemplate(
-    milestoneId: string,
-    activityId: string,
-) {
-    const tName = "Valorant";
-    const [template] = await db
-        .insert(subEntriesTemplate)
-        .values({
-            id: randomUUID(),
-            activityId,
-            name: tName,
-        })
-        .returning();
-    useMilestoneStore
-        .getState()
-        .actions.insertTemplate(milestoneId, activityId, template);
 }

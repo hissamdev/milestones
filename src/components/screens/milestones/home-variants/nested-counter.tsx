@@ -1,9 +1,12 @@
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
-import { insertNCData } from "@/utils/milestones/milestone-helpers";
+import {
+    createActivityHelper,
+    insertNCData,
+} from "@/utils/milestones/milestone-helpers";
 import { useRouter } from "expo-router";
 import { Plus, X } from "lucide-react-native";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useShallow } from "zustand/react/shallow";
 
 type Props = {
@@ -22,6 +25,7 @@ export default function NestedCounterHome({ id }: Props) {
         (typeof milestone.categories)[0] | null
     >(null);
     const [showCategories, setShowCategories] = useState(false);
+    const [actName, setActName] = useState("");
 
     return (
         <View
@@ -117,9 +121,22 @@ export default function NestedCounterHome({ id }: Props) {
                                             <Text>{c.name}</Text>
                                         </TouchableOpacity>
                                     ))}
+                                    <TextInput
+                                        onChangeText={(text) =>
+                                            setActName(text)
+                                        }
+                                        value={actName}
+                                        style={{ marginTop: 100 }}
+                                    />
                                     <TouchableOpacity
+                                        onPress={() => {
+                                            createActivityHelper(
+                                                milestone.id,
+                                                actName,
+                                            );
+                                            setActName("");
+                                        }}
                                         style={{
-                                            marginTop: 100,
                                             display: "flex",
                                             alignItems: "center",
                                             justifyContent: "center",
@@ -188,21 +205,48 @@ export default function NestedCounterHome({ id }: Props) {
                                         >
                                             {nc.activity?.name}
                                         </Text>
-                                        <Text
+                                        <View
                                             style={{
-                                                fontSize: 14,
-                                                fontWeight: 500,
-                                                textTransform: "uppercase",
+                                                display: "flex",
+                                                flexDirection: "row",
                                             }}
                                         >
-                                            {nc.timestamp.toLocaleTimeString(
-                                                "en-US",
-                                                {
-                                                    hour: "2-digit",
-                                                    minute: "2-digit",
-                                                },
+                                            <Text
+                                                style={{
+                                                    fontSize: 14,
+                                                    fontWeight: 500,
+                                                    textTransform: "uppercase",
+                                                }}
+                                            >
+                                                {nc.timestamp.toLocaleTimeString(
+                                                    "en-US",
+                                                    {
+                                                        hour: "2-digit",
+                                                        minute: "2-digit",
+                                                    },
+                                                )}
+                                            </Text>
+                                            {nc.endTime && (
+                                                <Text
+                                                    style={{
+                                                        fontSize: 14,
+                                                        fontWeight: 500,
+                                                        textTransform:
+                                                            "uppercase",
+                                                    }}
+                                                >
+                                                    {" "}
+                                                    -{" "}
+                                                    {nc.endTime.toLocaleTimeString(
+                                                        "en-US",
+                                                        {
+                                                            hour: "2-digit",
+                                                            minute: "2-digit",
+                                                        },
+                                                    )}
+                                                </Text>
                                             )}
-                                        </Text>
+                                        </View>
                                     </View>
                                     <TouchableOpacity
                                         onPress={() => {
@@ -259,6 +303,7 @@ export default function NestedCounterHome({ id }: Props) {
                                 >
                                     {nc.subEntriesData.map((se) => (
                                         <View
+                                            key={se.id}
                                             style={{
                                                 paddingLeft: 10,
                                                 display: "flex",

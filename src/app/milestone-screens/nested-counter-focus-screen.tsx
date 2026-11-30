@@ -1,11 +1,13 @@
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
+import { focusEndTime } from "@/utils/milestones/focus-helpers";
 import {
-    createDummyTemplate,
+    createSubEntryTemplate,
     insertSubEntryData,
 } from "@/utils/milestones/milestone-helpers";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pen, Plus, StopCircle } from "lucide-react-native";
-import { Text, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useShallow } from "zustand/react/shallow";
 
@@ -27,7 +29,9 @@ export default function NestedCounterFocusScreen() {
                 .nestedCounterData.find((nc) => nc.id === dataId)!,
         })),
     );
-
+    const [showCreate, setShowCreate] = useState(false);
+    const [subEntryName, setSubEntryName] = useState("");
+    const router = useRouter();
     return (
         <SafeAreaView style={{ flex: 1 }}>
             <View style={{ padding: 30, flex: 1 }}>
@@ -74,14 +78,35 @@ export default function NestedCounterFocusScreen() {
                         </TouchableOpacity>
                     </View>
                 </View>
-                <TouchableOpacity
-                    onPress={() =>
-                        createDummyTemplate(milestoneId, category.id)
-                    }
-                >
-                    <Text>Debug</Text>
-                </TouchableOpacity>
                 <Text style={{ marginTop: 20 }}>Sub entries</Text>
+                {showCreate && (
+                    <View
+                        style={{
+                            marginVertical: 5,
+                            display: "flex",
+                            flexDirection: "row",
+                        }}
+                    >
+                        <TextInput
+                            onChangeText={(text) => setSubEntryName(text)}
+                            value={subEntryName}
+                            style={{ borderWidth: 1, flex: 1 }}
+                        />
+                        <TouchableOpacity
+                            onPress={() => {
+                                createSubEntryTemplate(
+                                    milestoneId,
+                                    activityId,
+                                    subEntryName,
+                                );
+                                setSubEntryName("");
+                                setShowCreate(false);
+                            }}
+                        >
+                            <Text>Create</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
                 <View
                     style={{
                         marginTop: 5,
@@ -125,6 +150,24 @@ export default function NestedCounterFocusScreen() {
                             </Text>
                         </TouchableOpacity>
                     ))}
+                    <TouchableOpacity
+                        onPress={() => setShowCreate((prev) => !prev)}
+                        style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            aspectRatio: 1 / 1,
+                            padding: 1,
+                            borderWidth: 1,
+                            borderStyle: "dashed",
+                            borderRadius: 100,
+                            borderColor: "orange",
+                        }}
+                    >
+                        <Text>
+                            <Plus size={16} color="orange" />
+                        </Text>
+                    </TouchableOpacity>
                 </View>
                 <Text style={{ marginTop: 10 }}>Logs</Text>
                 <View>
@@ -139,6 +182,10 @@ export default function NestedCounterFocusScreen() {
                     ))}
                 </View>
                 <TouchableOpacity
+                    onPress={() => {
+                        focusEndTime(milestoneId, dataId);
+                        router.back();
+                    }}
                     style={{
                         marginTop: "auto",
                         display: "flex",
