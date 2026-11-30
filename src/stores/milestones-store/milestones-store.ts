@@ -1,6 +1,5 @@
 import { db } from "@/db/client";
 import {
-    Milestone,
     MilestoneActivity,
     NestedCounterData,
     NestedMilestone,
@@ -14,7 +13,7 @@ interface MilestoneState {
     milestones: NestedMilestone[];
     actions: {
         loadMilestones: () => void;
-        insertMilestone: (milestone: Milestone) => void;
+        insertMilestone: (milestone: NestedMilestone) => void;
         insertCategory: (milestoneId: string, c: MilestoneActivity) => void;
         dataInsertions: {
             nestedCounter: (
@@ -95,15 +94,7 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
         insertMilestone: (m) => {
             set((prev) => ({
                 ...prev,
-                milestones: [
-                    {
-                        ...m,
-                        categories: [],
-                        dailyGoalData: [],
-                        nestedCounterData: [],
-                    },
-                    ...prev.milestones,
-                ],
+                milestones: [m, ...prev.milestones],
             }));
         },
         insertCategory: (milestoneId, c) => {

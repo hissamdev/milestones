@@ -7,9 +7,66 @@ import {
     subEntriesTemplate,
 } from "@/db/schema/milestones";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
-import { MilestoneActivity, SubEntryTemplate } from "@/types/milestone-types";
+import {
+    MilestoneActivity,
+    MilestoneForm,
+    NestedMilestone,
+    SubEntryTemplate,
+} from "@/types/milestone-types";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
+
+export async function createMilestoneHelper(m: MilestoneForm) {
+    try {
+        db.transaction((tx) => {
+            if (m.type === "") {
+                return {
+                    success: false,
+                    message: "Type empty",
+                };
+            }
+            const milestone = tx
+                .insert(milestonesTable)
+                .values({
+                    id: m.id,
+                    name: m.name,
+                    type: m.type,
+                })
+                .returning()
+                .get();
+            const categories = tx
+                .insert(activityCategories)
+                .values(m.categories)
+                .returning()
+                .all();
+            const preparedSubEntries = m.categories.flatMap((c) =>
+                c.templates.map((t) => t),
+            );
+            const subEntries = tx
+                .insert(subEntriesTemplate)
+                .values(preparedSubEntries)
+                .returning()
+                .all();
+
+            const constructNestedMilestone: NestedMilestone = {
+                ...milestone,
+                categories: categories.map((c) => ({
+                    ...c,
+                    templates: subEntries.filter(
+                        (se) => se.activityId === c.id,
+                    ),
+                })),
+                dailyGoalData: [],
+                nestedCounterData: [],
+            };
+            useMilestoneStore
+                .getState()
+                .actions.insertMilestone(constructNestedMilestone);
+        });
+    } catch (err) {
+        console.log(err);
+    }
+}
 
 export async function insertNCData(
     milestoneId: string,
@@ -53,30 +110,6 @@ export async function insertSubEntryData(
             subEntry,
             property,
         );
-}
-
-export async function createMilestoneDummy() {
-    const msName = "General";
-
-    try {
-        const [exists] = await db
-            .select()
-            .from(milestonesTable)
-            .where(eq(milestonesTable.name, msName));
-        if (exists) return;
-        const [milestoneCreated] = await db
-            .insert(milestonesTable)
-            .values({
-                id: randomUUID(),
-                name: msName,
-                type: "nested-counter",
-            })
-            .returning();
-
-        useMilestoneStore.getState().actions.insertMilestone(milestoneCreated);
-    } catch (err) {
-        console.error(err);
-    }
 }
 
 export async function createDummyCategory(milestoneId: string) {

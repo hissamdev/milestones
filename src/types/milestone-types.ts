@@ -34,3 +34,19 @@ export type NestedMilestone = Milestone & {
         })[];
     })[];
 };
+
+export type MilestoneForm = {
+    id: string;
+    name: string;
+    type: "nested-counter" | "";
+    categories: {
+        id: string;
+        milestoneId: string;
+        name: string;
+        templates: {
+            id: string;
+            activityId: string;
+            name: string;
+        }[];
+    }[];
+};

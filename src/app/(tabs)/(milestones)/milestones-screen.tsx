@@ -1,6 +1,8 @@
 import NestedCounterHome from "@/components/screens/milestones/home-variants/nested-counter";
 import Popup from "@/components/ui/Popup";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
+import { MilestoneForm } from "@/types/milestone-types";
+import { createMilestoneHelper } from "@/utils/milestones/milestone-helpers";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { Plus } from "lucide-react-native";
@@ -26,21 +28,6 @@ export default function MilestonesScreen() {
 
     const [selActId, setSelActId] = useState("");
     const [selSubId, setSelSubId] = useState("");
-    type MilestoneForm = {
-        id: string;
-        name: string;
-        type: "nested-counter" | "";
-        categories: {
-            id: string;
-            milestoneId: string;
-            name: string;
-            templates: {
-                id: string;
-                activityId: string;
-                name: string;
-            }[];
-        }[];
-    };
     const [createMilestone, setCreateMilestone] = useState<MilestoneForm>({
         id: randomUUID(),
         name: "",
@@ -369,6 +356,14 @@ export default function MilestonesScreen() {
                             </Text>
                         )}
                     </View>
+                    <TouchableOpacity
+                        onPress={() => {
+                            createMilestoneHelper(createMilestone);
+                        }}
+                        style={{ marginTop: "auto" }}
+                    >
+                        <Text>Create Milestone</Text>
+                    </TouchableOpacity>
                 </View>
             </Popup>
         </SafeAreaView>
