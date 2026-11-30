@@ -8,14 +8,66 @@ import {
 } from "@/db/schema/milestones";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
 import {
+    CreateNCForm,
     MilestoneActivity,
-    MilestoneForm,
     NestedMilestone,
     SubEntryTemplate,
 } from "@/types/milestone-types";
 import { randomUUID } from "expo-crypto";
 
-export async function createMilestoneHelper(m: MilestoneForm) {
+export async function createDGMilestone(m: CreateNCForm) {
+    try {
+        db.transaction((tx) => {
+            if (m.type === "") {
+                return {
+                    success: false,
+                    message: "Type empty",
+                };
+            }
+            const milestone = tx
+                .insert(milestonesTable)
+                .values({
+                    id: m.id,
+                    name: m.name,
+                    type: m.type,
+                })
+                .returning()
+                .get();
+            const categories = tx
+                .insert(activityCategories)
+                .values(m.categories)
+                .returning()
+                .all();
+            const preparedSubEntries = m.categories.flatMap((c) =>
+                c.templates.map((t) => t),
+            );
+            const subEntries = tx
+                .insert(subEntriesTemplate)
+                .values(preparedSubEntries)
+                .returning()
+                .all();
+
+            const constructNestedMilestone: NestedMilestone = {
+                ...milestone,
+                categories: categories.map((c) => ({
+                    ...c,
+                    templates: subEntries.filter(
+                        (se) => se.activityId === c.id,
+                    ),
+                })),
+                dailyGoalData: [],
+                nestedCounterData: [],
+            };
+            useMilestoneStore
+                .getState()
+                .actions.insertMilestone(constructNestedMilestone);
+        });
+    } catch (err) {
+        console.log(err);
+    }
+}
+
+export async function createNCMilestone(m: CreateNCForm) {
     try {
         db.transaction((tx) => {
             if (m.type === "") {

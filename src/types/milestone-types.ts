@@ -35,7 +35,7 @@ export type NestedMilestone = Milestone & {
     })[];
 };
 
-export type MilestoneForm = {
+export type CreateNCForm = {
     id: string;
     name: string;
     type: "nested-counter" | "";
