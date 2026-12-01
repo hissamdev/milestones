@@ -38,7 +38,7 @@ export type NestedMilestone = Milestone & {
 export type CreateNCForm = {
     id: string;
     name: string;
-    type: "nested-counter" | "";
+    type: "" | "nested-counter" | "daily-goal";
     categories: {
         id: string;
         milestoneId: string;

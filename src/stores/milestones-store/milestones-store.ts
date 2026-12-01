@@ -1,5 +1,6 @@
 import { db } from "@/db/client";
 import {
+    DailyGoalsData,
     MilestoneActivity,
     NestedCounterData,
     NestedMilestone,
@@ -15,13 +16,12 @@ interface MilestoneState {
         loadMilestones: () => void;
         insertMilestone: (milestone: NestedMilestone) => void;
         insertCategory: (milestoneId: string, c: MilestoneActivity) => void;
-        dataInsertions: {
-            nestedCounter: (
-                milestoneId: string,
-                activity: MilestoneActivity,
-                data: NestedCounterData,
-            ) => void;
-        };
+        insertData: (
+            milestoneId: string,
+            activity: MilestoneActivity,
+            data: NestedCounterData | DailyGoalsData,
+            key: MilestoneDataKeys,
+        ) => void;
         insertTemplate: (
             milestoneId: string,
             activityId: string,
@@ -119,31 +119,29 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
             }));
         },
 
-        dataInsertions: {
-            nestedCounter: (mId, a, data) => {
-                set((prev) => ({
-                    ...prev,
-                    milestones: prev.milestones.map((m) =>
-                        m.id === mId
-                            ? {
-                                  ...m,
-                                  nestedCounterData: [
-                                      {
-                                          ...data,
-                                          subEntriesData: [],
-                                          activity: {
-                                              ...a,
-                                          },
+        insertData: (mId, a, data, key) => {
+            set((prev) => ({
+                ...prev,
+                milestones: prev.milestones.map((m) =>
+                    m.id === mId
+                        ? {
+                              ...m,
+                              [key]: [
+                                  {
+                                      ...data,
+                                      subEntriesData: [],
+                                      activity: {
+                                          ...a,
                                       },
-                                      ...m.nestedCounterData,
-                                  ],
-                              }
-                            : {
-                                  ...m,
-                              },
-                    ),
-                }));
-            },
+                                  },
+                                  ...m[key],
+                              ],
+                          }
+                        : {
+                              ...m,
+                          },
+                ),
+            }));
         },
         insertTemplate: (mId, aId, data) => {
             set((prev) => ({

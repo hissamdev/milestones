@@ -86,6 +86,22 @@ export default function CreateNCMilestone() {
                 >
                     <Text>Nested counter</Text>
                 </TouchableOpacity>
+                <TouchableOpacity
+                    onPress={() =>
+                        setCreateMilestone((prev) => ({
+                            ...prev,
+                            type: "daily-goal",
+                        }))
+                    }
+                    style={{
+                        backgroundColor:
+                            createMilestone.type === "daily-goal"
+                                ? "black"
+                                : "white",
+                    }}
+                >
+                    <Text>Daily goal</Text>
+                </TouchableOpacity>
             </View>
             <Text style={{ marginTop: 10 }}>
                 Plan your activities (Optional)

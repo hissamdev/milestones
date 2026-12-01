@@ -33,27 +33,32 @@ export async function createDGMilestone(m: CreateNCForm) {
                 })
                 .returning()
                 .get();
+            console.log("M categories", typeof m.categories);
             const categories = tx
                 .insert(activityCategories)
                 .values(m.categories)
                 .returning()
                 .all();
             const preparedSubEntries = m.categories.flatMap((c) =>
-                c.templates.map((t) => t),
+                c.templates?.map((t) => t),
             );
-            const subEntries = tx
-                .insert(subEntriesTemplate)
-                .values(preparedSubEntries)
-                .returning()
-                .all();
+
+            let subEntries: SubEntryTemplate[];
+            if (preparedSubEntries.length) {
+                subEntries = tx
+                    .insert(subEntriesTemplate)
+                    .values(preparedSubEntries)
+                    .returning()
+                    .all();
+            }
 
             const constructNestedMilestone: NestedMilestone = {
                 ...milestone,
                 categories: categories.map((c) => ({
                     ...c,
-                    templates: subEntries.filter(
-                        (se) => se.activityId === c.id,
-                    ),
+                    templates: subEntries.length
+                        ? subEntries.filter((se) => se.activityId === c.id)
+                        : [],
                 })),
                 dailyGoalData: [],
                 nestedCounterData: [],
@@ -93,19 +98,22 @@ export async function createNCMilestone(m: CreateNCForm) {
             const preparedSubEntries = m.categories.flatMap((c) =>
                 c.templates.map((t) => t),
             );
-            const subEntries = tx
-                .insert(subEntriesTemplate)
-                .values(preparedSubEntries)
-                .returning()
-                .all();
+            let subEntries: SubEntryTemplate[] = [];
+            if (preparedSubEntries.length) {
+                subEntries = tx
+                    .insert(subEntriesTemplate)
+                    .values(preparedSubEntries)
+                    .returning()
+                    .all();
+            }
 
             const constructNestedMilestone: NestedMilestone = {
                 ...milestone,
                 categories: categories.map((c) => ({
                     ...c,
-                    templates: subEntries.filter(
-                        (se) => se.activityId === c.id,
-                    ),
+                    templates: subEntries.length
+                        ? subEntries.filter((se) => se.activityId === c.id)
+                        : [],
                 })),
                 dailyGoalData: [],
                 nestedCounterData: [],

@@ -13,6 +13,10 @@ import m0009 from './20261121150616_normal_thaddeus_ross/migration.sql';
 import m0010 from './20261122075152_wealthy_dorian_gray/migration.sql';
 import m0011 from './20261122075956_dear_darkhawk/migration.sql';
 import m0012 from './20261126211108_spooky_piledriver/migration.sql';
+import m0013 from './20261130173910_unusual_diamondback/migration.sql';
+import m0014 from './20261130173934_productive_slyde/migration.sql';
+import m0015 from './20261130174211_illegal_sasquatch/migration.sql';
+import m0016 from './20261130174529_stale_piledriver/migration.sql';
 
   export default {
     migrations: {
@@ -28,7 +32,11 @@ import m0012 from './20261126211108_spooky_piledriver/migration.sql';
 "20261121150616_normal_thaddeus_ross": m0009,
 "20261122075152_wealthy_dorian_gray": m0010,
 "20261122075956_dear_darkhawk": m0011,
-"20261126211108_spooky_piledriver": m0012
+"20261126211108_spooky_piledriver": m0012,
+"20261130173910_unusual_diamondback": m0013,
+"20261130173934_productive_slyde": m0014,
+"20261130174211_illegal_sasquatch": m0015,
+"20261130174529_stale_piledriver": m0016
 }
   }
   

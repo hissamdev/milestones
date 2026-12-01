@@ -1,4 +1,5 @@
 import CreateNCMilestone from "@/components/screens/milestones/CreateNCMilestone";
+import DailyGoalsHome from "@/components/screens/milestones/home-variants/daily-goals";
 import NestedCounterHome from "@/components/screens/milestones/home-variants/nested-counter";
 import Popup from "@/components/ui/Popup";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
@@ -22,6 +23,7 @@ export default function MilestonesScreen() {
 
     const components = {
         "nested-counter": NestedCounterHome,
+        "daily-goal": DailyGoalsHome,
     };
 
     return (
@@ -65,10 +67,13 @@ export default function MilestonesScreen() {
                 <Text>Track your daily activities and habits</Text>
                 <View
                     style={{
+                        display: "flex",
+                        gap: 10,
                         marginTop: 30,
                     }}
                 >
                     {milestones.map((m) => {
+                        if (m.type === "nested-counter") return null;
                         const Component = components[m.type];
                         return (
                             <View key={m.id}>

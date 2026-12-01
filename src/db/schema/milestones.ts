@@ -8,7 +8,7 @@ export const milestonesTable = sqliteTable("milestones", {
         .integer("enable_categories", { mode: "boolean" })
         .notNull()
         .default(false),
-    type: s.text("type", { enum: ["nested-counter"] }).notNull(), // nested-counter, reset-timer, daily goals
+    type: s.text("type", { enum: ["nested-counter", "daily-goal"] }).notNull(), // nested-counter, reset-timer, daily goals
     useSingle: s
         .integer("use_single", { mode: "boolean" })
         .notNull()
@@ -57,11 +57,14 @@ export const dailyGoalsData = sqliteTable("daily_goals_data", {
         .references(() => activityCategories.id, { onDelete: "cascade" }),
     timestamp: s
         .integer("timestamp", { mode: "timestamp" })
-        .$defaultFn(() => new Date()),
-    isGoalMet: s
-        .integer("is_goal_met", { mode: "boolean" })
         .notNull()
-        .default(false),
+        .$defaultFn(() => new Date()),
+    startTime: s.integer("start_time", { mode: "timestamp" }),
+    earlyStop: s.integer("early_stop", { mode: "timestamp" }),
+    projectedEnd: s.integer("projected_end", { mode: "timestamp" }),
+    target: s.integer("target", { mode: "number" }).notNull().default(0),
+    unit: s.text("unit", { enum: ["minutes", "amount"] }).notNull(),
+    completedAmount: s.integer("completed_amount").notNull().default(0),
 });
 
 export const subEntriesTemplate = sqliteTable("sub_entries_template", {

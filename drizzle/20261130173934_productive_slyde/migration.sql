@@ -1,0 +1,1 @@
+ALTER TABLE `daily_goals_data` RENAME COLUMN `text` TO `unit`;

@@ -1,0 +1,1 @@
+ALTER TABLE `daily_goals_data` ADD `completed_amount` integer DEFAULT 0 NOT NULL;
