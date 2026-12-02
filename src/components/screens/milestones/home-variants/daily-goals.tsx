@@ -18,7 +18,7 @@ export default function DailyGoalsHome({ id }: { id: string }) {
         const state = checkState(activity.id, activity.targetDuration!);
         if (state === "Start") {
             // Call start
-            await focusHelper.start(
+            const dataId = await focusHelper.start(
                 milestone.id,
                 activity,
                 activity.targetDuration!,
@@ -28,6 +28,7 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                 params: {
                     milestoneId: milestone.id,
                     activityId: activity.id,
+                    dataId,
                 },
             });
         } else if (state === "Continue") {
@@ -36,6 +37,7 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                 params: {
                     milestoneId: milestone.id,
                     activityId: activity.id,
+                    dataId: milestone.dailyGoalData[0].id,
                 },
             });
         }
@@ -47,7 +49,8 @@ export default function DailyGoalsHome({ id }: { id: string }) {
         );
         const isInitial = !activityGoalData.length;
         if (isInitial) return "Start";
-        const isComplete = activityGoalData[0].target === activityTarget;
+        const isComplete =
+            activityGoalData[0].completedAmount === activityTarget;
         if (isComplete) return "Complete";
         const isOngoing =
             (!!activityGoalData[0].startTime &&

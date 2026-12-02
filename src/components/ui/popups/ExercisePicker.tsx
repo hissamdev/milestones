@@ -52,6 +52,7 @@ export default function ExercisePicker() {
             actions: state.actions,
         })),
     );
+    const [query, setQuery] = useState("");
 
     const categories = ["All", "Recent", "Upper"];
 
@@ -170,6 +171,8 @@ export default function ExercisePicker() {
                             <SearchIcon size={15} />
                         </Text>
                         <TextInput
+                            onChangeText={(text) => setQuery(text)}
+                            value={query}
                             style={{
                                 height: "100%",
                                 flex: 1,
@@ -177,7 +180,7 @@ export default function ExercisePicker() {
                                 paddingBottom: 0,
                             }}
                             placeholder="Search exercise..."
-                        ></TextInput>
+                        />
                     </View>
                     <View
                         style={{
@@ -209,70 +212,79 @@ export default function ExercisePicker() {
                             gap: 10,
                         }}
                     >
-                        {allExercisesState.map((e) => (
-                            <TouchableOpacity
-                                activeOpacity={0.8}
-                                onPress={() => handleFocusExercise({ ...e })}
-                                key={e.id}
-                                style={{
-                                    backgroundColor: "#F5F3F4",
-                                    padding: 10,
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                }}
-                            >
-                                <View
+                        {allExercisesState
+                            .filter((e) =>
+                                e.displayName
+                                    .trim()
+                                    .toLocaleLowerCase()
+                                    .includes(query),
+                            )
+                            .map((e) => (
+                                <TouchableOpacity
+                                    activeOpacity={0.8}
+                                    onPress={() =>
+                                        handleFocusExercise({ ...e })
+                                    }
+                                    key={e.id}
                                     style={{
+                                        backgroundColor: "#F5F3F4",
+                                        padding: 10,
                                         display: "flex",
                                         flexDirection: "row",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
                                     }}
                                 >
                                     <View
                                         style={{
-                                            width: 35,
-                                            height: 35,
-                                            backgroundColor: "gray",
-                                        }}
-                                    />
-                                    <View
-                                        style={{
-                                            marginLeft: 10,
                                             display: "flex",
-                                            justifyContent: "space-between",
+                                            flexDirection: "row",
                                         }}
                                     >
-                                        <Text>{e.displayName}</Text>
-                                        <Text>{e.desc}</Text>
+                                        <View
+                                            style={{
+                                                width: 35,
+                                                height: 35,
+                                                backgroundColor: "gray",
+                                            }}
+                                        />
+                                        <View
+                                            style={{
+                                                marginLeft: 10,
+                                                display: "flex",
+                                                justifyContent: "space-between",
+                                            }}
+                                        >
+                                            <Text>{e.displayName}</Text>
+                                            <Text>{e.desc}</Text>
+                                        </View>
                                     </View>
-                                </View>
-                                <View
-                                    style={{
-                                        width: 25,
-                                        aspectRatio: 1 / 1,
-                                        display: "flex",
-                                        justifyContent: "center",
-                                        alignItems: "center",
-                                        backgroundColor:
-                                            selectedExercise?.id === e.id
-                                                ? "#094CB2"
-                                                : "gray",
-                                        borderRadius: 100,
-                                    }}
-                                >
-                                    <Text style={{ paddingTop: 1 }}>
-                                        {selectedExercise?.id === e.id && (
-                                            <Check
-                                                color="white"
-                                                size={15}
-                                                strokeWidth={3}
-                                            />
-                                        )}
-                                    </Text>
-                                </View>
-                            </TouchableOpacity>
-                        ))}
+                                    <View
+                                        style={{
+                                            width: 25,
+                                            aspectRatio: 1 / 1,
+                                            display: "flex",
+                                            justifyContent: "center",
+                                            alignItems: "center",
+                                            backgroundColor:
+                                                selectedExercise?.id === e.id
+                                                    ? "#094CB2"
+                                                    : "gray",
+                                            borderRadius: 100,
+                                        }}
+                                    >
+                                        <Text style={{ paddingTop: 1 }}>
+                                            {selectedExercise?.id === e.id && (
+                                                <Check
+                                                    color="white"
+                                                    size={15}
+                                                    strokeWidth={3}
+                                                />
+                                            )}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                            ))}
                     </ScrollView>
                     <View
                         style={{

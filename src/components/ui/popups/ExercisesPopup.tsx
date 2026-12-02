@@ -24,6 +24,7 @@ export default function ExercisesPopup({
     const [exerciseType, setExerciseType] = useState<"reps" | "duration">(
         "reps",
     );
+    const [query, setQuery] = useState("");
     useEffect(() => {
         const load = async () => {
             const res = await getExercises();
