@@ -34,6 +34,12 @@ interface MilestoneState {
             data: SubEntryData,
             key: MilestoneDataKeys,
         ) => void;
+        dataSetter: (
+            milestoneId: string,
+            key: MilestoneDataKeys,
+            dataId: string,
+            data: Partial<NestedCounterData> | Partial<DailyGoalsData>,
+        ) => void;
     };
 }
 export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
@@ -120,6 +126,7 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
         },
 
         insertData: (mId, a, data, key) => {
+            console.log("Some data was inserted");
             set((prev) => ({
                 ...prev,
                 milestones: prev.milestones.map((m) =>
@@ -199,6 +206,27 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
                         : {
                               ...m,
                           },
+                ),
+            }));
+        },
+        dataSetter: (milestoneId, key, dataId, data) => {
+            set((prev) => ({
+                ...prev,
+                milestones: prev.milestones.map((m) =>
+                    m.id === milestoneId
+                        ? {
+                              ...m,
+                              [key]: m[key].map(
+                                  (d): DailyGoalsData | NestedCounterData =>
+                                      d.id === dataId
+                                          ? {
+                                                ...d,
+                                                ...data,
+                                            }
+                                          : { ...d },
+                              ),
+                          }
+                        : { ...m },
                 ),
             }));
         },

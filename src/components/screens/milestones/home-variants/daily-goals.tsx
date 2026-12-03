@@ -6,24 +6,23 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useShallow } from "zustand/react/shallow";
 
 export default function DailyGoalsHome({ id }: { id: string }) {
-    const { milestone, actions } = useMilestoneStore(
+    const { milestone } = useMilestoneStore(
         useShallow((state) => ({
             milestone: state.milestones.find((m) => m.id === id)!,
-            actions: state.actions,
         })),
     );
     const router = useRouter();
 
     const handleDailyGoalFocus = async (activity: MilestoneActivity) => {
-        const state = checkState(activity.id, activity.targetDuration!);
+        const state = focusHelper.checkState(milestone.id, activity.id);
         if (state === "Start") {
             // Call start
-            const dataId = await focusHelper.start(
+            const dataId = await focusHelper.create(
                 milestone.id,
                 activity,
                 activity.targetDuration!,
             );
-            router.push({
+            router.replace({
                 pathname: "/milestone-screens/daily-goal-focus-screen",
                 params: {
                     milestoneId: milestone.id,
@@ -31,8 +30,8 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                     dataId,
                 },
             });
-        } else if (state === "Continue") {
-            router.push({
+        } else if (state === "Ongoing" || state === "Paused") {
+            router.replace({
                 pathname: "/milestone-screens/daily-goal-focus-screen",
                 params: {
                     milestoneId: milestone.id,
@@ -41,24 +40,6 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                 },
             });
         }
-    };
-
-    const checkState = (activityId: string, activityTarget: number) => {
-        const activityGoalData = milestone.dailyGoalData.filter(
-            (dg) => dg.activityId === activityId,
-        );
-        const isInitial = !activityGoalData.length;
-        if (isInitial) return "Start";
-        const isComplete =
-            activityGoalData[0].completedAmount === activityTarget;
-        if (isComplete) return "Complete";
-        const isOngoing =
-            (!!activityGoalData[0].startTime &&
-                !!activityGoalData[0].earlyStop &&
-                !activityGoalData[0].projectedEnd) ||
-            (!activityGoalData[0].earlyStop &&
-                !activityGoalData[0].projectedEnd);
-        if (isOngoing) return "Continue";
     };
 
     return (
@@ -94,16 +75,19 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                                 <TouchableOpacity
                                     disabled={
                                         !!(
-                                            checkState(
-                                                c.id,
-                                                c.targetDuration!,
+                                            focusHelper.checkState(
+                                                milestone.id,
+                                                c.id!,
                                             ) === "Complete"
                                         )
                                     }
                                     onPress={() => handleDailyGoalFocus(c)}
                                 >
                                     <Text>
-                                        {checkState(c.id, c.targetDuration!)}
+                                        {focusHelper.checkState(
+                                            milestone.id,
+                                            c.id,
+                                        )}
                                     </Text>
                                 </TouchableOpacity>
                             </View>

@@ -1,8 +1,9 @@
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
+import { focusHelper } from "@/utils/milestones/focus-helpers";
 import { useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useShallow } from "zustand/react/shallow";
 
 export default function DailyGoalFocusScreen() {
     const {
@@ -11,14 +12,86 @@ export default function DailyGoalFocusScreen() {
         dataId,
     }: { milestoneId: string; activityId: string; dataId: string } =
         useLocalSearchParams();
-    const { milestone, activity } = useMilestoneStore(
-        useShallow((state) => ({
-            milestone: state.milestones.find((m) => m.id === milestoneId)!,
-            activity: state.milestones
-                .find((m) => m.id === milestoneId)!
-                .categories.find((a) => a.id === activityId)!,
-        })),
+    // const { milestone, data } = useMilestoneStore(
+    //     useShallow((state) => ({
+    //         milestone: state.milestones.find((m) => m.id === milestoneId)!,
+    //         data: state.milestones
+    //             .find((m) => m.id === milestoneId)!
+    //             .dailyGoalData.find((dg) => dg.id === dataId)!, // Using a filter was causing inf loops
+    //     })),
+    // );
+    const milestone = useMilestoneStore(
+        (state) => state.milestones.find((m) => m.id === milestoneId)!,
     );
+    const data = useMilestoneStore(
+        (state) =>
+            state.milestones
+                .find((m) => m.id === milestoneId)!
+                .dailyGoalData.find((dg) => dg.id === dataId)!,
+    );
+    const [activate, setActivate] = useState(false);
+    const [seconds, setSeconds] = useState(0);
+    const timerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!activate) return;
+        const run = async () => {
+            timerRef.current = setInterval(repeat, 100);
+        };
+
+        run();
+    }, [activate]);
+
+    const handleControls = async () => {
+        const state = focusHelper.checkState(milestone.id, activityId); // Check state when multiple controls are handled by the same button
+        if (state === "Start") {
+            setActivate(true);
+            return;
+        }
+        if (state === "Ongoing") {
+            await focusHelper.pause(milestone.id, data.id);
+            clearInterval(timerRef.current);
+            setActivate(false);
+            return;
+        }
+        if (state === "Paused") {
+            await focusHelper.resume(milestone.id, data.id);
+            setActivate(true);
+            return;
+        }
+    };
+
+    const repeat = () => {
+        const handlerData = useMilestoneStore
+            .getState()
+            .milestones.find((m) => m.id === milestoneId)!
+            .dailyGoalData.find((dg) => dg.id === dataId)!;
+        if (
+            handlerData.projectedEnd &&
+            handlerData.projectedEnd <= new Date()
+        ) {
+            console.log("Done");
+            clearInterval(timerRef.current);
+            return;
+        }
+        const calculatedSeconds =
+            Math.round(
+                new Date().getTime() - handlerData.startTime!.getTime(),
+            ) / 1000;
+        setSeconds(calculatedSeconds);
+    };
+
+    // const handleButtonState = (
+    //     state: ReturnType<typeof focusHelper.checkState>,
+    // ) => {
+    //     return state === "Start"
+    //         ? "Start"
+    //         : state === "Ongoing"
+    //           ? "Pause"
+    //           : state === "Paused"
+    //             ? "Resume"
+    //             : "Done";
+    // };
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
@@ -45,10 +118,20 @@ export default function DailyGoalFocusScreen() {
                 >
                     {milestone.dailyGoalData[0].target} mins
                 </Text>
-                <View style={{ marginHorizontal: "auto", marginTop: 200 }}>
+                <View
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginTop: 200,
+                    }}
+                >
                     <Text>Elapsed</Text>
+                    <Text style={{ fontSize: 25 }}>
+                        {focusHelper.formatSeconds(seconds)}
+                    </Text>
                 </View>
                 <TouchableOpacity
+                    onPress={handleControls}
                     style={{
                         marginHorizontal: "auto",
                         marginTop: "auto",
@@ -63,7 +146,34 @@ export default function DailyGoalFocusScreen() {
                         borderColor: "gray",
                     }}
                 >
-                    <Text style={{ fontSize: 20 }}>Start</Text>
+                    {/* <Text style={{ fontSize: 20 }}>
+                        {focusHelper.checkState(
+                            milestone.id,
+                            activityId,
+                            "JSX",
+                        ) === "Start"
+                            ? "Start" : focusHelper.checkState(milestone.id, activityId, "Loc") === "Ongoing" ? "Pause"
+                            : "Paused"}
+                    </Text> */}
+                    <Text>
+                        {/* {(() => {
+                            // Using the function directly and using a handler both failed to rerun
+                            const btnText = focusHelper.checkState(
+                                milestone.id,
+                                activityId,
+                                "JSX",
+                            );
+
+                            return btnText === "Start"
+                                ? "Start"
+                                : btnText === "Ongoing"
+                                  ? "Pause"
+                                  : btnText === "Paused"
+                                    ? "Resume"
+                                    : "Done";
+                        })()} */}
+                        {focusHelper.checkState(milestone.id, activityId)}
+                    </Text>
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
