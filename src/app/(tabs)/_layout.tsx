@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { BookSearch, Weight } from "lucide-react-native";
+import { BookSearch, Image, Weight } from "lucide-react-native";
 
 export default function TabsLayout() {
     return (
@@ -14,6 +14,13 @@ export default function TabsLayout() {
             <Tabs.Screen
                 name="(milestones)/milestones-screen"
                 options={{ title: "Milestones", tabBarIcon: () => <Weight /> }}
+            />
+            <Tabs.Screen
+                name="(image-sorting)/image-sorting-screen"
+                options={{
+                    title: "Image Sorting",
+                    tabBarIcon: () => <Image />,
+                }}
             />
         </Tabs>
     );
