@@ -17,6 +17,8 @@ import m0013 from './20261130173910_unusual_diamondback/migration.sql';
 import m0014 from './20261130173934_productive_slyde/migration.sql';
 import m0015 from './20261130174211_illegal_sasquatch/migration.sql';
 import m0016 from './20261130174529_stale_piledriver/migration.sql';
+import m0017 from './20261203212531_adorable_medusa/migration.sql';
+import m0018 from './20261204000331_powerful_adam_destine/migration.sql';
 
   export default {
     migrations: {
@@ -36,7 +38,9 @@ import m0016 from './20261130174529_stale_piledriver/migration.sql';
 "20261130173910_unusual_diamondback": m0013,
 "20261130173934_productive_slyde": m0014,
 "20261130174211_illegal_sasquatch": m0015,
-"20261130174529_stale_piledriver": m0016
+"20261130174529_stale_piledriver": m0016,
+"20261203212531_adorable_medusa": m0017,
+"20261204000331_powerful_adam_destine": m0018
 }
   }
   

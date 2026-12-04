@@ -126,7 +126,6 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
         },
 
         insertData: (mId, a, data, key) => {
-            console.log("Some data was inserted");
             set((prev) => ({
                 ...prev,
                 milestones: prev.milestones.map((m) =>

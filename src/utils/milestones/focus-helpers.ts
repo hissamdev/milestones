@@ -1,7 +1,7 @@
 import { db } from "@/db/client";
 import { dailyGoalsData, nestedCounterData } from "@/db/schema/milestones";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
-import { MilestoneActivity } from "@/types/milestone-types";
+import { DailyGoalsData, MilestoneActivity } from "@/types/milestone-types";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
 
@@ -24,20 +24,18 @@ export const focusHelper = {
             .getState()
             .milestones.find((m) => m.id === milestoneId)!
             .dailyGoalData.filter((dg) => dg.activityId === activityId);
-        if (!data?.[0]?.startTime) {
+        if (!data?.[0] || data[0].timerState === "initial") {
             return "Start";
         }
-        if (
-            data[0].earlyStop &&
-            !data[0].projectedEnd // Paused
-        ) {
+        if (data[0].timerState === "running") {
+            return "Running";
+        }
+        if (data[0].timerState === "paused") {
             return "Paused";
         }
         if (data[0].projectedEnd && data[0].projectedEnd <= new Date()) {
             return "Complete";
         }
-
-        return "Ongoing";
     },
     formatSeconds: (num: number) => {
         const minutes = Math.floor(num / 60);
@@ -59,7 +57,7 @@ export const focusHelper = {
                 milestoneId,
                 activityId: activity.id,
                 unit: "minutes",
-                target,
+                target: 5,
             })
             .returning();
 
@@ -75,12 +73,13 @@ export const focusHelper = {
     },
     start: async (milestoneId: string, dataId: string, target: number) => {
         const time = new Date();
-        const end = new Date(time.getTime() + target * 60 * 1000);
+        const end = new Date(time.getTime() + target * 1000);
         await db
             .update(dailyGoalsData)
             .set({
                 startTime: time,
                 projectedEnd: end,
+                timerState: "running",
             })
             .where(eq(dailyGoalsData.id, dataId));
         useMilestoneStore
@@ -91,19 +90,27 @@ export const focusHelper = {
             });
     },
     pause: async (milestoneId: string, dataId: string) => {
+        const data = useMilestoneStore
+            .getState()
+            .milestones.find((m) => m.id === milestoneId)!
+            .dailyGoalData.find((dg) => dg.id === dataId)!;
+        const elapsed =
+            data.elapsed +
+            Math.round(
+                (new Date().getTime() - data.startTime!.getTime()) / 1000,
+            );
+        const updated: Partial<DailyGoalsData> = {
+            elapsed,
+            timerState: "paused",
+        };
+
         await db
             .update(dailyGoalsData)
-            .set({
-                earlyStop: new Date(),
-                projectedEnd: null,
-            })
+            .set(updated)
             .where(eq(dailyGoalsData.id, dataId));
         useMilestoneStore
             .getState()
-            .actions.dataSetter(milestoneId, "dailyGoalData", dataId, {
-                earlyStop: new Date(),
-                projectedEnd: null,
-            });
+            .actions.dataSetter(milestoneId, "dailyGoalData", dataId, updated);
     },
     resume: async (milestoneId: string, dataId: string) => {
         const data = useMilestoneStore
@@ -111,18 +118,16 @@ export const focusHelper = {
             .milestones.find((m) => m.id === milestoneId)!
             .dailyGoalData.find((dg) => dg.id === dataId)!;
 
-        const time = new Date();
-        const moveForward = time.getTime() - data.earlyStop!.getTime();
-        const newStart = new Date(data.startTime!.getTime() + moveForward);
+        const newStart = new Date(new Date().getTime() - data.elapsed * 1000); // Cover paused duration, by sending it back
+        const remainingTarget = data.elapsed / 60 - data.target;
+        const projectedEnd = !remainingTarget
+            ? null
+            : new Date(newStart.getTime() + remainingTarget * 1000);
 
-        const elapsedMins = moveForward / 1000 / 60;
-        const remaining = data.target - elapsedMins;
-        const projectedEnd = new Date(time.getTime() + remaining * 60 * 1000);
-
-        const updated = {
+        const updated: Partial<DailyGoalsData> = {
             startTime: newStart,
-            earlyStop: null,
             projectedEnd,
+            timerState: "running",
         };
         await db
             .update(dailyGoalsData)

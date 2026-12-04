@@ -30,7 +30,7 @@ export default function DailyGoalsHome({ id }: { id: string }) {
                     dataId,
                 },
             });
-        } else if (state === "Ongoing" || state === "Paused") {
+        } else if (state === "Running" || state === "Paused") {
             router.replace({
                 pathname: "/milestone-screens/daily-goal-focus-screen",
                 params: {

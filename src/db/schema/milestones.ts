@@ -59,11 +59,24 @@ export const dailyGoalsData = sqliteTable("daily_goals_data", {
         .integer("timestamp", { mode: "timestamp" })
         .notNull()
         .$defaultFn(() => new Date()),
+
+    timerState: s
+        .text("timer_state", { enum: ["initial", "running", "paused"] })
+        .notNull()
+        .default("initial"),
     startTime: s.integer("start_time", { mode: "timestamp" }),
     earlyStop: s.integer("early_stop", { mode: "timestamp" }),
     projectedEnd: s.integer("projected_end", { mode: "timestamp" }),
+    elapsed: s.integer("elapsed").notNull().default(0),
+
     target: s.integer("target", { mode: "number" }).notNull().default(0),
     unit: s.text("unit", { enum: ["minutes", "amount"] }).notNull(),
+
+    onCompleteEnd: s
+        .integer("on_complete_end", { mode: "boolean" })
+        .notNull()
+        .default(false),
+
     completedAmount: s.integer("completed_amount").notNull().default(0),
 });
 

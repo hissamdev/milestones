@@ -31,6 +31,8 @@ export default function DailyGoalFocusScreen() {
     );
     const [activate, setActivate] = useState(false);
     const [seconds, setSeconds] = useState(0);
+    const [isGoalReached, setIsGoalReached] = useState(false);
+    const [isComplete, setIsComplete] = useState(false);
     const timerRef = useRef<number | null>(null);
 
     useEffect(() => {
@@ -40,21 +42,27 @@ export default function DailyGoalFocusScreen() {
         };
 
         run();
+
+        return () => clearInterval(timerRef.current);
     }, [activate]);
 
     const handleControls = async () => {
         const state = focusHelper.checkState(milestone.id, activityId); // Check state when multiple controls are handled by the same button
-        if (state === "Start") {
+        if (data.timerState === "initial") {
+            console.log("Starting");
+            focusHelper.start(milestone.id, dataId, data.target);
             setActivate(true);
             return;
         }
-        if (state === "Ongoing") {
+        if (data.timerState === "running") {
+            console.log("Pausing");
+            setActivate(false);
             await focusHelper.pause(milestone.id, data.id);
             clearInterval(timerRef.current);
-            setActivate(false);
+
             return;
         }
-        if (state === "Paused") {
+        if (data.timerState === "paused") {
             await focusHelper.resume(milestone.id, data.id);
             setActivate(true);
             return;
@@ -66,13 +74,27 @@ export default function DailyGoalFocusScreen() {
             .getState()
             .milestones.find((m) => m.id === milestoneId)!
             .dailyGoalData.find((dg) => dg.id === dataId)!;
+        const remainingTarget =
+            (new Date().getTime() - handlerData.startTime!.getTime()) /
+            1000 /
+            60;
+        const goalReached =
+            !remainingTarget || remainingTarget >= handlerData.target;
+
         if (
-            handlerData.projectedEnd &&
-            handlerData.projectedEnd <= new Date()
+            // Goal reached, end on complete enabled, state is false
+            goalReached &&
+            handlerData.onCompleteEnd &&
+            !isGoalReached
         ) {
-            console.log("Done");
             clearInterval(timerRef.current);
+            setActivate(false);
+            setIsGoalReached(true);
+            focusHelper.pause(milestone.id, dataId);
             return;
+        }
+        if (goalReached && !isGoalReached) {
+            setIsGoalReached((prev) => prev || true);
         }
         const calculatedSeconds =
             Math.round(
@@ -116,7 +138,8 @@ export default function DailyGoalFocusScreen() {
                         fontSize: 20,
                     }}
                 >
-                    {milestone.dailyGoalData[0].target} mins
+                    {milestone.dailyGoalData[0].target} mins{" "}
+                    {isGoalReached && "(Reached)"}
                 </Text>
                 <View
                     style={{
