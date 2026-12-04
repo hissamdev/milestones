@@ -49,13 +49,11 @@ export default function DailyGoalFocusScreen() {
     const handleControls = async () => {
         const state = focusHelper.checkState(milestone.id, activityId); // Check state when multiple controls are handled by the same button
         if (data.timerState === "initial") {
-            console.log("Starting");
             focusHelper.start(milestone.id, dataId, data.target);
             setActivate(true);
             return;
         }
         if (data.timerState === "running") {
-            console.log("Pausing");
             setActivate(false);
             await focusHelper.pause(milestone.id, data.id);
             clearInterval(timerRef.current);
@@ -63,6 +61,7 @@ export default function DailyGoalFocusScreen() {
             return;
         }
         if (data.timerState === "paused") {
+            console.log("Resuming");
             await focusHelper.resume(milestone.id, data.id);
             setActivate(true);
             return;
@@ -75,9 +74,7 @@ export default function DailyGoalFocusScreen() {
             .milestones.find((m) => m.id === milestoneId)!
             .dailyGoalData.find((dg) => dg.id === dataId)!;
         const remainingTarget =
-            (new Date().getTime() - handlerData.startTime!.getTime()) /
-            1000 /
-            60;
+            (new Date().getTime() - handlerData.startTime!.getTime()) / 1000;
         const goalReached =
             !remainingTarget || remainingTarget >= handlerData.target;
 
