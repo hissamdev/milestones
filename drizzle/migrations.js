@@ -19,6 +19,7 @@ import m0015 from './20261130174211_illegal_sasquatch/migration.sql';
 import m0016 from './20261130174529_stale_piledriver/migration.sql';
 import m0017 from './20261203212531_adorable_medusa/migration.sql';
 import m0018 from './20261204000331_powerful_adam_destine/migration.sql';
+import m0019 from './20261205102858_certain_terrax/migration.sql';
 
   export default {
     migrations: {
@@ -40,7 +41,8 @@ import m0018 from './20261204000331_powerful_adam_destine/migration.sql';
 "20261130174211_illegal_sasquatch": m0015,
 "20261130174529_stale_piledriver": m0016,
 "20261203212531_adorable_medusa": m0017,
-"20261204000331_powerful_adam_destine": m0018
+"20261204000331_powerful_adam_destine": m0018,
+"20261205102858_certain_terrax": m0019
 }
   }
   

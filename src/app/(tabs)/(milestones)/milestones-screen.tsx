@@ -73,7 +73,6 @@ export default function MilestonesScreen() {
                     }}
                 >
                     {milestones.map((m) => {
-                        if (m.type === "nested-counter") return null;
                         const Component = components[m.type];
                         return (
                             <View key={m.id}>

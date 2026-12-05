@@ -1,4 +1,9 @@
+import MilestoneDelete from "@/components/ui/popups/MilestoneDelete";
 import { useMilestoneStore } from "@/stores/milestones-store/milestones-store";
+import {
+    deleteActivity,
+    deleteMilestone,
+} from "@/utils/milestones/delete-helpers";
 import {
     createActivityHelper,
     insertNCData,
@@ -21,6 +26,7 @@ export default function NestedCounterHome({ id }: Props) {
         })),
     );
     const router = useRouter();
+    const [showOptions, setShowOptions] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<
         (typeof milestone.categories)[0] | null
     >(null);
@@ -37,11 +43,22 @@ export default function NestedCounterHome({ id }: Props) {
                 position: "relative",
             }}
         >
-            <View style={{ display: "flex", flexDirection: "row" }}>
-                <Text style={{ fontSize: 20, fontWeight: 500 }}>
-                    {milestone.name}
-                </Text>
-                <Text>{milestone.type}</Text>
+            <View
+                style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                }}
+            >
+                <View style={{ display: "flex", flexDirection: "row" }}>
+                    <Text style={{ fontSize: 20, fontWeight: 500 }}>
+                        {milestone.name}
+                    </Text>
+                    <Text>{milestone.type}</Text>
+                </View>
+                <MilestoneDelete
+                    deleteFunction={() => deleteMilestone(milestone.id)}
+                />
             </View>
             <View
                 style={{
@@ -72,6 +89,7 @@ export default function NestedCounterHome({ id }: Props) {
                                 marginTop: 10,
                                 width: "100%",
                                 backgroundColor: "white",
+                                borderWidth: 1,
                                 borderRadius: 10,
                                 zIndex: 100,
                             }}
@@ -102,24 +120,43 @@ export default function NestedCounterHome({ id }: Props) {
                                 </View>
                                 <View style={{ marginTop: 10 }}>
                                     {milestone.categories.map((c) => (
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                setSelectedCategory(c);
-                                                setShowCategories(false);
-                                            }}
+                                        <View
                                             key={c.id}
                                             style={{
-                                                paddingHorizontal: 10,
-                                                height: 30,
                                                 display: "flex",
                                                 flexDirection: "row",
                                                 alignItems: "center",
-                                                borderWidth: 1,
-                                                borderRadius: 5,
+                                                justifyContent: "space-between",
+                                                gap: 10,
                                             }}
                                         >
-                                            <Text>{c.name}</Text>
-                                        </TouchableOpacity>
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    setSelectedCategory(c);
+                                                    setShowCategories(false);
+                                                }}
+                                                style={{
+                                                    display: "flex",
+                                                    justifyContent: "center",
+                                                    flex: 1,
+                                                    paddingHorizontal: 10,
+                                                    height: 30,
+                                                    borderWidth: 1,
+                                                    borderRadius: 5,
+                                                }}
+                                            >
+                                                <Text>{c.name}</Text>
+                                            </TouchableOpacity>
+                                            <MilestoneDelete
+                                                deleteFunction={() =>
+                                                    deleteActivity(
+                                                        milestone.id,
+                                                        c.id,
+                                                        "nestedCounterData",
+                                                    )
+                                                }
+                                            />
+                                        </View>
                                     ))}
                                     <TextInput
                                         onChangeText={(text) =>

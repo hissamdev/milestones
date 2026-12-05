@@ -1,0 +1,1 @@
+ALTER TABLE `milestones` ADD `serial` integer DEFAULT 0 NOT NULL;

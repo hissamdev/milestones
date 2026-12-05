@@ -49,6 +49,7 @@ export const useMilestoneStore = create<MilestoneState>()((set, get) => ({
             try {
                 const nestedMilestone = await db.query.milestonesTable.findMany(
                     {
+                        orderBy: { serial: "asc" },
                         with: {
                             categories: {
                                 orderBy: {

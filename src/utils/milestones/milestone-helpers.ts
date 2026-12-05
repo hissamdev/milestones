@@ -183,7 +183,7 @@ export async function insertNCData(
         .returning();
     useMilestoneStore
         .getState()
-        .actions.dataInsertions.nestedCounter(milestoneId, activity, res);
+        .actions.insertData(milestoneId, activity, res, "nestedCounterData");
 }
 
 export type MilestoneDataKeys = "nestedCounterData" | "dailyGoalData";

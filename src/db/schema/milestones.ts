@@ -13,6 +13,7 @@ export const milestonesTable = sqliteTable("milestones", {
         .integer("use_single", { mode: "boolean" })
         .notNull()
         .default(false),
+    serial: s.integer("serial").notNull().default(0),
 });
 
 export const activityCategories = sqliteTable("activity_categories", {
