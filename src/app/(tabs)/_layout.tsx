@@ -16,7 +16,7 @@ export default function TabsLayout() {
                 options={{ title: "Milestones", tabBarIcon: () => <Weight /> }}
             />
             <Tabs.Screen
-                name="(image-sorting)/image-sorting-screen"
+                name="(image-sorting)/folders-screen"
                 options={{
                     title: "Image Sorting",
                     tabBarIcon: () => <Image />,

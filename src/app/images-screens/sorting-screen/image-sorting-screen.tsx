@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { getImages } from "@/utils/services/getImages";
+import { useEffect, useState } from "react";
 import {
+    Image,
+    ScrollView,
     Text,
     TouchableOpacity,
     useWindowDimensions,
@@ -7,8 +10,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-type SortImage = {
-    path: string;
+export type SortImage = {
+    imageUri: string;
     delete: boolean;
     category: {
         name: string;
@@ -16,77 +19,38 @@ type SortImage = {
 };
 
 export default function ImageSortingScreen() {
+    const window = useWindowDimensions();
+    const uri =
+        "content://com.android.externalstorage.documents/tree/primary%3APictures%2FScreenshots/";
     const categories = ["Clips", "Regular"];
-    const [images, setImages] = useState<SortImage[]>([
-        {
-            path: "image-1",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-2",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-3",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-4",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-5",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-6",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-7",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-8",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-9",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-10",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-11",
-            category: null,
-            delete: false,
-        },
-        {
-            path: "image-12",
-            category: null,
-            delete: false,
-        },
-    ]);
 
     const [selectedCategory, setSelectedCategory] = useState<
         SortImage["category"] | null
     >(null);
-    const [selectDelete, setSelectDelete] = useState(false);
-    const [selectedImages, setSelectedImages] = useState<SortImage[]>([]);
+    const [images, setImages] = useState<SortImage[]>([]);
 
-    const window = useWindowDimensions();
+    const [selectDelete, setSelectDelete] = useState(false);
+
+    useEffect(() => {
+        // const getImages = async () => {
+        //     const directory = new Directory(uri);
+        //     const files = directory.list();
+        //     for (let i = 0; i < files.length; i += 50) {
+        //         console.log("Current batch", i);
+        //         const batch: SortImage[] = files.splice(i, i + 50).map(
+        //             (i): SortImage => ({
+        //                 imageUri: i.uri,
+        //                 category: null,
+        //                 delete: false,
+        //             }),
+        //         );
+        //         setImages((prev) => [...prev, ...batch]);
+        //         await new Promise((resolve) => setTimeout(resolve, 0));
+        //     }
+        // };
+        // getImages();
+        getImages(uri);
+    }, []);
 
     const handleSelectImage = (img: SortImage) => {
         if (!selectedCategory && !selectDelete) return;
@@ -94,7 +58,7 @@ export default function ImageSortingScreen() {
         if (selectedCategory) {
             setImages((prev) =>
                 prev.map((i) =>
-                    i.path === img.path
+                    i.imageUri === img.imageUri
                         ? {
                               ...i,
                               category: selectedCategory,
@@ -108,7 +72,7 @@ export default function ImageSortingScreen() {
         }
         setImages((prev) =>
             prev.map((i) =>
-                i.path === img.path
+                i.imageUri === img.imageUri
                     ? {
                           ...i,
                           delete: true,
@@ -118,25 +82,6 @@ export default function ImageSortingScreen() {
                       },
             ),
         );
-
-        // const alreadySelected = selectedImages.find((i) => i.path === img.path);
-        // if (!alreadySelected) {
-        //     // Assign category for new images when a category is selected
-        //     if (selectedCategory) {
-        //         setSelectedImages((prev) => [
-        //             { ...img, category: selectedCategory },
-        //             ...prev,
-        //         ]);
-        //         return;
-        //     }
-        //     setSelectedImages((prev) => [img, ...prev]);
-        //     return;
-        // }
-        // // Deselect item
-
-        // setSelectedImages((prev) => [
-        //     ...prev.filter((i) => i.path !== img.path),
-        // ]);
     };
 
     return (
@@ -206,41 +151,55 @@ export default function ImageSortingScreen() {
             </View>
 
             <Text>Images</Text>
-            <View
-                style={{
-                    marginTop: 5,
-                    display: "flex",
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    rowGap: 6.25,
-                    gap: 6.25,
-                }}
-            >
-                {images.map((img, idx) => (
-                    <TouchableOpacity
-                        disabled={!selectedCategory && !selectDelete}
-                        onPress={() => handleSelectImage(img)}
-                        key={img.path}
-                        style={{
-                            marginLeft: idx + 1 === images.length ? 0 : 0,
-                            marginRight: idx + 1 === images.length ? "auto" : 0,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: (window.width - 20) / 5 - 5,
-                            borderWidth: img.category ? 3 : 1,
-                            borderRadius: 5,
-                            aspectRatio: 1 / 1,
-                            backgroundColor: img.delete ? "red" : "white",
-                        }}
-                    >
-                        <Text style={{ fontSize: 12 }}>{img.path}</Text>
-                        {img.category && <Text>{img.category.name}</Text>}
-                    </TouchableOpacity>
-                ))}
-            </View>
+            <ScrollView contentContainerStyle={{ paddingBottom: 500 }}>
+                <View
+                    style={{
+                        marginTop: 5,
+                        display: "flex",
+                        flexDirection: "row",
+                        flexWrap: "wrap",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        rowGap: 6.25,
+                        gap: 6.25,
+                    }}
+                >
+                    {images.map((img, idx) => (
+                        <TouchableOpacity
+                            disabled={!selectedCategory && !selectDelete}
+                            onPress={() => handleSelectImage(img)}
+                            key={img.imageUri}
+                            style={{
+                                marginLeft: idx + 1 === images.length ? 0 : 0,
+                                marginRight:
+                                    idx + 1 === images.length ? "auto" : 0,
+
+                                // Flex
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+
+                                // Dynamic width
+                                aspectRatio: 1 / 1,
+                                width: (window.width - 20) / 5 - 5,
+
+                                overflow: "hidden",
+                                // borderWidth: img.category ? 3 : 1,
+                                borderRadius: 5,
+                            }}
+                        >
+                            <Image
+                                source={{ uri: img.imageUri }}
+                                style={{
+                                    flex: 1,
+                                    aspectRatio: 1,
+                                    objectFit: "cover",
+                                }}
+                            />
+                        </TouchableOpacity>
+                    ))}
+                </View>
+            </ScrollView>
         </SafeAreaView>
     );
 }
